@@ -45,7 +45,8 @@ export function watchLeaks(page: Page, leaks: string[]) {
 const click = async (page: Page, name: RegExp | string, exact = false) => {
   const btn = page.getByRole('button', { name, exact }).last();
   if ((await btn.count()) === 0) return false;
-  if (!(await btn.isEnabled().catch(() => false))) return false;
+  // Nút có thể biến mất ngay sau count() khi đổi pha; không đặt timeout thì isEnabled() chờ mãi.
+  if (!(await btn.isEnabled({ timeout: 1000 }).catch(() => false))) return false;
   await btn.click({ timeout: 2000 }).catch(() => undefined);
   return true;
 };
